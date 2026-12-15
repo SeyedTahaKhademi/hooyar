@@ -2,7 +2,7 @@
   "appId": "com.hooyar.ai.agent",
   "productName": "Hooyar",
   "copyright": "Copyright © 2026 Hooyar AI",
-  "asar": false,
+  "asar": true,
   "directories": {
     "output": "release"
   },
@@ -12,8 +12,6 @@
     "assets/**/*"
   ],
   "win": {
-    "sign": null,
-    "signingHashAlgorithms": null,
     "icon": "assets/hooyar.ico",
     "target": [
       {
@@ -44,5 +42,23 @@
     "provider": "github",
     "owner": "seyedtahakhademi",
     "repo": "hooyar"
+  },
+  "artifactName": "Hooyar-${version}-${os}-${arch}.${ext}",
+  "mac": {
+    "icon": "assets/hooyar.icns",
+    "category": "public.app-category.developer-tools",
+    "target": [
+      "dmg",
+      "zip"
+    ]
+  },
+  "linux": {
+    "icon": "assets/linux.png",
+    "category": "Development",
+    "target": [
+      "AppImage",
+      "deb"
+    ],
+    "maintainer": "SeyedTahaKhademi <197362555+SeyedTahaKhademi@users.noreply.github.com>"
   }
 }

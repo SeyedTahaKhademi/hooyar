@@ -1,82 +1,51 @@
-# 🤖 Hooyar (هویار) - AI Coding Agent
-
 <div align="center">
-  <img src="assets/hooyar.png" width="128" height="128" alt="Hooyar Logo">
-  <h3>Elite Autonomous AI Coding Agent for Windows</h3>
-  <p>ایجنت هوشمند و خودمختار برنامه‌نویسی برای ویندوز</p>
-
-  [![GitHub Release](https://img.shields.io/github/v/release/seyedtahakhademi/hooyar?style=flat-square)](https://github.com/seyedtahakhademi/hooyar/releases)
-  [![License](https://img.shields.io/github/license/seyedtahakhademi/hooyar?style=flat-square)](LICENSE)
-  [![Telegram](https://img.shields.io/badge/Telegram-Join%20Us-blue?style=flat-square&logo=telegram)](https://t.me/hooshamoozan)
+  <img src="assets/linux.png" width="92" height="92" alt="Hooyar">
+  <h1>هویار • Hooyar</h1>
+  <p>دستیار فارسی برنامه‌نویسی با تیم‌های قابل تنظیم و ابزارهای MCP</p>
+  <p>Windows · macOS · Linux</p>
+  <a href="https://github.com/SeyedTahaKhademi/hooyar/releases/latest">دانلود آخرین نسخه</a> ·
+  <a href="docs/guide-fa.md">راهنمای فارسی</a> ·
+  <a href="#development">Development</a> ·
+  <a href="LICENSE">MIT</a>
 </div>
 
----
+![ساخت تیم تحریریه در هویار با سه ایجنت پژوهشگر، نویسنده و ویراستار](docs/teams.png)
 
-## 🇮🇷 معرفی به فارسی (Persian)
+## شروع کار
 
-**هویار** یک دستیار هوشمند و خودمختار برای برنامه‌نویسان است که به صورت مستقیم روی سیستم‌عامل ویندوز اجرا می‌شود. این ابزار با بهره‌گیری از قدرت مدل‌های زبانی بزرگ (LLMs)، به شما در نوشتن کد، مدیریت فایل‌ها و اجرای دستورات ترمینال کمک می‌کند.
+۱. از [صفحهٔ انتشار](https://github.com/SeyedTahaKhademi/hooyar/releases) بستهٔ مناسب دستگاهت را بگیر و از حالت فشرده خارج کن.
 
-### ✨ قابلیت‌های کلیدی
-- **مدیریت هوشمند فایل‌ها:** خواندن، نوشتن و ویرایش مستقیم فایل‌های پروژه.
-- **ترمینال داخلی:** اجرای دستورات Shell و PowerShell به صورت خودکار.
-- **پشتیبانی از مدل‌های متنوع:** اتصال به Gemini، OpenAI، Claude، DeepSeek، Groq و حتی مدل‌های محلی (Ollama).
-- **نصب‌کننده Wizard:** دارای فایل نصب حرفه‌ای برای ویندوز.
-- **رابط کاربری مدرن:** طراحی زیبا با پشتیبانی کامل از زبان فارسی و فونت وزیرمتن.
-- **تایید خودکار (Auto-Approve):** امکان اجرای خودکار ابزارها برای سرعت بخشیدن به توسعه.
+۲. از کنار کادر پیام، سرویس و مدل را انتخاب کن. برای پاستاکلود از «تنظیمات» وارد [صفحهٔ API رایگان](https://paasta.cloud/ai-api/free) شو. کلید را در قسمت Paasta Cloud وارد کن و «تست اتصال» را بزن.
 
-### 🚀 نحوه استفاده
-1. آخرین نسخه را از بخش [Releases](https://github.com/seyedtahakhademi/hooyar/releases) دانلود و نصب کنید.
-2. کلید API ارائه‌دهنده مورد نظر خود را در تنظیمات وارد کنید.
-3. پوشه پروژه خود را انتخاب کرده و شروع به چت با هویار کنید!
+۳. برای کار روی کد، پوشهٔ پروژه را انتخاب کن. اولین درخواست می‌تواند این باشد «ساختار پروژه را بررسی کن و قبل از ویرایش، برنامهٔ تغییرات را توضیح بده.»
 
----
+## همکاری ایجنت‌ها
 
-## 🇬🇧 English Introduction
+از «ساخت تیم ایجنت‌ها» یک گفت‌وگوی مستقل بساز. هر عضو نام، رنگ، وظیفه و مدل خودش را دارد. ترتیب اعضا را می‌توان تغییر داد و مشخصات یک ایجنت را از تیم دیگری کپی کرد.
 
-**Hooyar** is an elite autonomous AI Coding Agent built for Windows. It empowers developers by integrating advanced LLMs directly with their local workspace, enabling seamless code generation, file manipulation, and terminal execution.
+| روش همکاری | مسیر کار | نمونه |
+| --- | --- | --- |
+| هم‌زمان | اعضا مستقل کار می‌کنند و هویار پاسخ‌ها را ترکیب می‌کند. | بررسی معماری و تست |
+| مرحله‌ای | هر عضو گزارش نفرات قبلی را می‌گیرد. | پژوهش، نگارش و ویرایش |
+| بازبینی | نفر آخر گزارش بقیه را بررسی می‌کند. | جمع‌بندی طرح محصول |
 
-### ✨ Key Features
-- **Smart File System:** Direct access to read, write, and modify files within your workspace.
-- **Integrated Terminal:** Automatically executes Shell/PowerShell commands.
-- **Multi-Provider Support:** Connect to Gemini, OpenAI, Claude, DeepSeek, Groq, and local models (Ollama).
-- **Professional Installer:** Comes with a user-friendly NSIS Wizard installer.
-- **Modern UI:** Sleek design with full RTL support and high-performance terminal view.
-- **Auto-Approve Mode:** Speed up your workflow by letting the agent execute tools automatically.
+هر پیام تیمی یک درخواست اضافه به ازای هر عضو دارد. هویار مسئول اجرای ابزارهاست. برای آشنایی با اتصال MCP، هزینهٔ مدل‌ها و دسترسی فایل‌ها، [راهنمای استفاده](docs/guide-fa.md) را بخوان.
 
-### 🚀 How to Use
-1. Download the latest `.exe` from the [Releases](https://github.com/seyedtahakhademi/hooyar/releases) section.
-2. Enter your API Key in the Settings modal.
-3. Select your workspace folder and start building!
+## Development
 
----
+Hooyar is a Persian-first Electron app built with React, TypeScript and Vite. It supports team conversations, Streamable HTTP MCP tools, provider selection and Markdown export.
 
-## 🛠️ Development & Build (برای توسعه‌دهندگان)
+Use Node.js 22 and npm 10 or 11. From a clean checkout run the following commands.
 
-If you want to run the project locally or build it yourself:
-اگر می‌خواهید پروژه را به صورت محلی اجرا کنید یا خودتان بیلد بگیرید:
-
-```bash
-# Install dependencies
-npm install
-
-# Run in development mode
-npm run electron:dev
-
-# Build the Wizard Installer (.exe)
-npm run dist
+```sh
+npm ci
+npm test
+npm run build
+npm run electron:start
 ```
 
----
+Run `npm run dist` to package for the current host. The **Desktop release** workflow builds Windows x64, Linux x64 and macOS arm64/x64. The platform icons are checked in. To rebuild them on macOS from the original artwork, run `node scripts/icons.cjs`.
 
-## 📢 Stay Connected (ارتباط با ما)
+Only trust projects and MCP servers you know. Shell commands run with your account's permissions. Keep automatic tool approval off when reviewing unfamiliar code.
 
-For updates, tutorials, and community support, join our Telegram channel:
-برای دریافت آخرین اخبار، آموزش‌ها و پشتیبانی، به کانال تلگرام ما بپیوندید:
-
-👉 **[t.me/hooshamoozan](https://t.me/hooshamoozan)**
-
----
-
-<div align="center">
-  Developed with ❤️ by <b>Seyed Taha Khademi</b> & Hooyar Team
-</div>
+[Contributing](CONTRIBUTING.md) · [Telegram](https://t.me/hooshamoozan) · [License](LICENSE)
