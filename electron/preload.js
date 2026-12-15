@@ -1,6 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('hooyarNative', {
+  openPaastaFree: () => ipcRenderer.invoke('paasta:free'),
+  platform: process.platform,
+  connectMcp: (url, token) => ipcRenderer.invoke("mcp:connect", url, token),
+  disconnectMcp: () => ipcRenderer.invoke("mcp:disconnect"),
+  callMcp: (id, name, args) => ipcRenderer.invoke("mcp:call", id, name, args),
   selectFolder: () => ipcRenderer.invoke('dialog:selectFolder'),
   saveTextFile: (options) => ipcRenderer.invoke('dialog:saveTextFile', options),
   readDir: (dirPath) => ipcRenderer.invoke('fs:readDir', dirPath),

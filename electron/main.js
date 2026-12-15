@@ -1,7 +1,7 @@
-const { app, BrowserWindow, ipcMain, dialog, safeStorage } = require('electron');
+const { shell, app, BrowserWindow, ipcMain, dialog, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
+
 const { exec } = require('child_process');
 
 let mainWindow = null;
@@ -55,7 +55,17 @@ function isPathAllowed(targetPath) {
   const target = normalizePath(resolved);
   if (target === root) return true;
   const rel = path.relative(root, target);
-  return !rel.startsWith('..') && !path.isAbsolute(rel);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) return false;
+  let cursor = root;
+  for (const part of rel.split(path.sep)) {
+    cursor = path.join(cursor, part);
+    try {
+      if (fs.lstatSync(cursor).isSymbolicLink()) return false;
+    } catch (error) {
+      return error.code === 'ENOENT';
+    }
+  }
+  return true;
 }
 
 function deniedResult() {
@@ -166,8 +176,8 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 650,
     title: 'هویار | Hooyar AI Coding Agent',
-    icon: path.join(__dirname, '../assets/hooyar.ico'),
-    frame: false, // Custom Title Bar
+    icon: path.join(__dirname, process.platform === 'win32' ? '../assets/hooyar.ico' : '../assets/linux.png'),
+    frame: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -210,6 +220,8 @@ app.on('window-all-closed', () => {
 /* ------------------------------------------------------------------ */
 /* IPC — dialogs & workspace                                           */
 /* ------------------------------------------------------------------ */
+
+ipcMain.handle('paasta:free', () => shell.openExternal('https://paasta.cloud/ai-api/free'))
 
 ipcMain.handle('dialog:selectFolder', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -348,6 +360,7 @@ ipcMain.handle('fs:readDir', async (_, dirPath) => {
 
       for (const item of items) {
         if (IGNORE_LIST.includes(item.name)) continue;
+        if (item.isSymbolicLink()) continue;
         const fullPath = path.join(dir, item.name);
         const isDir = item.isDirectory();
 
@@ -432,13 +445,14 @@ ipcMain.handle('terminal:execute', async (_, { command, cwd }) => {
     return { success: false, stdout: '', stderr: 'دستور خالی است.', error: null };
   }
 
-  let workdir = currentWorkspace || os.homedir();
+  if (!isWorkspaceTrusted(currentWorkspace)) return deniedResult();
+  let workdir = currentWorkspace;
   if (cwd && isPathAllowed(cwd)) workdir = cwd;
 
   return new Promise((resolve) => {
     const options = {
       cwd: workdir,
-      shell: 'powershell.exe',
+      shell: process.platform === 'win32' ? 'powershell.exe' : '/bin/sh',
       maxBuffer: 10 * 1024 * 1024,
       timeout: TERMINAL_TIMEOUT_MS,
       windowsHide: true
@@ -549,6 +563,7 @@ ipcMain.handle('fs:search', async (_, { query, targetPath }) => {
         if (results.length >= MAX_SEARCH_RESULTS) return;
         if (IGNORE_LIST.includes(item.name)) continue;
 
+        if (item.isSymbolicLink()) continue;
         const fullPath = path.join(dir, item.name);
 
         if (item.isDirectory()) {
@@ -600,3 +615,16 @@ ipcMain.handle('config:load', async () => {
 ipcMain.handle('config:save', async (_, data) => {
   return saveConfig(data);
 });
+
+const mcp = require('./mcp').createMcp(async (url, name, args) => {
+  const response = await dialog.showMessageBox(mainWindow, {
+    type: 'question', buttons: ['لغو', 'ارسال و اجرا'], defaultId: 0, cancelId: 0,
+    message: 'اجرای ابزار MCP روی ' + url,
+    detail: name + '\n' + JSON.stringify(args, null, 2)
+  })
+  return response.response === 1
+})
+ipcMain.handle('mcp:connect', (_, url, token) => mcp.connect(url, token))
+ipcMain.handle('mcp:disconnect', () => mcp.disconnect())
+ipcMain.handle('mcp:call', (_, id, name, args) => mcp.call(id, name, args))
+app.on('window-all-closed', () => void mcp.disconnect())
