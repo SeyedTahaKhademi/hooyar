@@ -205,3 +205,148 @@
 [data-theme="light"] .modal-backdrop {
   background: rgba(15, 23, 42, 0.55);
 }
+
+/* Desktop workspace */
+[data-theme=dark] {
+  --bg-root:#171819; --bg-surface:#121314; --bg-card-solid:#212224; --bg-card:#202123;
+  --bg-inner:#1b1c1e; --bg-input:#242527; --bg-hover:#2c2d30; --bg-code:#101112;
+  --text-primary:#f5f5f4; --text-secondary:#b4b6bb; --text-muted:#989ba3; --text-accent:#83deca;
+  --border-base:#ffffff14; --border-strong:#ffffff28; --border-divider:#ffffff12;
+}
+[data-theme=light] {--text-accent:#087161; --bg-root:#fff; --bg-surface:#f6f7f8; --bg-card-solid:#fafbfc}
+button,select,summary {cursor:pointer}
+button:disabled,select:disabled {opacity:.48;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--text-accent)}
+.rail,.studio,.hero,.dock,.veil section {display:flex;flex-direction:column}
+.rail {background:var(--bg-surface);width:248px;flex-shrink:0;border-left:1px solid var(--border-base);padding:0 10px 12px;font-size:13px}
+.brand,.find,.top,.controls,.suggest,.hint,.rail nav button,.new,.foot,.top button,.dock button {display:flex;align-items:center;gap:10px}
+.brand {font-size:20px;font-weight:900;padding:22px 12px}
+.brand svg {color:var(--text-accent)}
+.brand small {font:11px system-ui;color:var(--text-muted);border:1px solid var(--border-base);padding:1px 5px;border-radius:6px}
+.rail nav button,.foot,.new {padding:10px 12px;width:100%;border-radius:10px}
+.rail nav {padding:12px 0;border-bottom:1px solid var(--border-base);margin-bottom:8px;color:var(--text-secondary)}
+.rail nav button:hover,.top button:hover,.dock button:hover,.foot:hover,.chosen {background:var(--bg-hover);color:var(--text-primary)}
+.new,.primary {background:var(--text-primary);color:var(--bg-root);font-weight:700}
+.new:hover {opacity:.88}
+.rail nav svg,.new svg,.foot svg,.find svg,.top svg,.dock svg {width:17px;height:17px;stroke-width:1.75;flex-shrink:0}
+.find {color:var(--text-muted);font-size:12px;padding:8px 4px 12px}
+.find input {min-width:0;width:100%;outline:none}
+.foot {border-top:1px solid var(--border-base);color:var(--text-secondary)}
+.top {height:60px;padding:0 20px;gap:4px;color:var(--text-secondary);font:13px Vazirmatn}
+.top bdi {max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top button,.controls button,.suggest button {padding:8px;border-radius:9px;gap:7px;transition:background .15s}
+.studio {flex:1;min-height:0;overflow:auto;align-items:center}
+.welcome {justify-content:safe center;padding-bottom:7vh;background:radial-gradient(ellipse 42% 38% at 50% 35%,color-mix(in srgb,var(--text-accent) 5%, transparent),transparent)}
+.hero {align-items:center;margin:20px 0 30px}
+.sigil {display:grid;place-items:center;width:60px;height:60px;border-radius:19px;color:var(--text-accent);background:linear-gradient(145deg,color-mix(in srgb,var(--text-accent) 14%,transparent),transparent);border:1px solid color-mix(in srgb,var(--text-accent) 18%,transparent);margin-bottom:18px}
+.hero h1 {font-weight:700;font-size:clamp(28px,3vw,38px);letter-spacing:-1px}
+.hero p {color:var(--text-secondary);font-size:14px;margin-top:7px}
+.dock {width:min(760px,93%);margin:12px auto 18px;font-size:13px;flex-shrink:0}
+.composer {border:1px solid var(--border-strong);border-radius:22px;padding:16px 14px 12px;background:var(--bg-card-solid);box-shadow:0 8px 32px #0000000c,0 2px 6px #0001}
+.composer textarea {width:100%;resize:none;outline:none;padding:4px 6px;min-height:65px;max-height:24vh;field-sizing:content;font-size:15px;line-height:1.9}
+.composer textarea::placeholder {color:var(--text-muted)}
+.controls {gap:3px;color:var(--text-secondary);font-size:12px;flex-wrap:wrap}
+.controls select {max-width:21%;padding:5px;overflow:hidden;text-overflow:ellipsis}
+.controls option {background:var(--bg-card-solid)}
+.controls .send,.controls .send:hover {border-radius:50%;background:var(--text-primary);color:var(--bg-root);padding:9px}
+.send svg {stroke-width:2.5}
+.linked {color:var(--text-accent);background:color-mix(in srgb,var(--text-accent) 10%,transparent)}
+.hint,.suggest {justify-content:center;flex-wrap:wrap}
+.hint {font-size:12px;color:var(--text-muted)}
+.hint>* {margin-top:12px}
+.hint button {color:var(--text-accent)}
+.suggest {margin-top:24px;color:var(--text-secondary)}
+.suggest button {border:1px solid var(--border-base);padding:8px 15px;border-radius:20px}
+.suggest svg {color:var(--text-accent)}
+.suggest button:nth-child(2) svg {color:#dc946f}
+.suggest button:nth-child(3) svg {color:#ac92e4}
+.history {width:100%;flex:1;overflow:auto;padding:28px max(4%,calc((100% - 760px)/2));overflow-wrap:anywhere}
+.history>div {margin-bottom:18px}
+.history .group {line-height:2;font-family:Vazirmatn}
+.history .font-sans {font-family:inherit}
+.veil {position:fixed;inset:0;background:#0008;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:60}
+.veil section {width:min(450px,94vw);padding:26px;gap:16px;background:var(--bg-card-solid);border:1px solid var(--border-strong);border-radius:20px;overflow-wrap:anywhere;color:var(--text-primary)}
+.veil strong {font-size:18px}
+.veil p {color:var(--text-secondary);line-height:2}
+.veil .primary,.veil .primary:hover {justify-content:center;background:var(--text-primary);color:var(--bg-root)}
+.entry {width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-inner);color:var(--text-primary)}
+.modal-backdrop .glass-panel {max-width:720px;border-radius:20px}
+.modal-backdrop [class*="bg-slate-9"] {background:var(--bg-inner);color:var(--text-primary)}
+.modal-backdrop [class*="text-slate-"] {color:var(--text-secondary)}
+.modal-backdrop .border-slate-800 {border-color:var(--border-strong)}
+
+/* Pointer selection stays flat. Keyboard users retain a clear focus indicator. */
+* {-webkit-tap-highlight-color:transparent}
+html:not([data-keyboard]) :focus {outline:none!important;box-shadow:none!important}
+html[data-keyboard] :is(button,input,textarea,select,a,summary):focus-visible {outline:2px solid var(--text-accent)!important;outline-offset:2px}
+.modal-backdrop :is(input,textarea,select,button),.rail input {border:none!important}
+.modal-backdrop :is(input,textarea,select) {background:var(--bg-root)!important}
+.rail .group[style],.rail .cursor-pointer {border:0!important}
+.paastaFree,.newTeam,.roomFilter,.roster,.roster button,.people,.people>div,.stack,.editorTop,.presets,.modeList,.memberActions,.teamEditor footer,.teamEditor button {display:flex;align-items:center;gap:9px}
+.paastaFree,.newTeam,.addPerson {color:var(--text-accent)}
+.paastaFree,.newTeam {padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--text-accent) 8%,transparent);font-size:13px;font-weight:500}
+.paastaFree {margin-bottom:10px}
+.paastaFree svg:last-child,.newTeam svg:last-child,.editorTop button,.editorBody aside button svg:last-child {margin-inline-start:auto}
+.newTeam {margin-top:7px}
+.newTeam>svg:first-child {width:17px;height:17px}
+.roomFilter button,.roster button,.teamEditor button {border-radius:9px;padding:7px 10px}
+.roomFilter button {font-size:12px;color:var(--text-secondary)}
+.roomFilter button[aria-pressed=true],.teamEditor button[aria-pressed=true] {background:var(--bg-hover);color:var(--text-primary)}
+.rail .newTeam:hover,.paastaFree:hover,.roster button:hover,.teamEditor button:not(.primary,.swatch):hover,.roomFilter button:hover {background:var(--bg-hover)}
+.face {position:relative;display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:13%;background-image:linear-gradient(145deg,#fff5,transparent 46%,#0003);box-shadow:inset 0 1px 3px #fff5}
+.face::before,.face::after {content:"";width:10%;height:24%;background:#10222b;border-radius:6px;transform:rotate(-7deg)}
+.stack {gap:0;flex-shrink:0}
+.stack .face+.face {margin-inline-start:-8px}
+.stack .face {box-shadow:0 0 0 2px var(--bg-surface)}
+.teamHero .stack {margin-bottom:24px}
+.teamHero .face {width:56px!important;height:56px!important;box-shadow:0 0 0 4px var(--bg-root)}
+.teamHero .face:nth-child(2) {transform:translateY(-9px);z-index:1}
+.hero {padding-inline:18px;text-align:center;overflow-wrap:anywhere}
+.roster {padding:6px 20px 12px;font-size:12px;color:var(--text-secondary)}
+.roster strong {color:var(--text-primary);font-size:14px;max-width:19%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster>span {color:var(--text-accent);white-space:nowrap}
+.roster button {flex-shrink:0}
+.people {flex:1;overflow:auto;padding:5px 12px;gap:16px}
+.people>div {flex-shrink:0;gap:6px}
+.people b,.people small,.editorBody small {display:block;text-align:start}
+.people b {font-weight:500;color:var(--text-primary)}
+.people small,.editorBody small {font-size:10px;color:var(--text-muted)}
+.people .working {color:var(--text-accent);animation:pulse 1.3s infinite}
+.people .done {color:var(--text-accent)}
+.people .failed {color:#eb786f}
+.teamEditor {margin:auto;padding:22px 26px;width:min(760px,95vw);max-height:94vh;border:none;border-radius:22px;background:var(--bg-surface);color:var(--text-primary);font-size:13px;box-shadow:0 26px 90px #0005}
+.teamEditor::backdrop {background:#08090b99;backdrop-filter:blur(6px)}
+.editorTop {margin-bottom:10px}
+.editorTop h2 {font-size:18px;font-weight:700}
+.presets,.teamEditor label,.teamEditor p {color:var(--text-secondary);font-size:12px}
+.presets {margin:8px 0 12px}
+.presets button {background:var(--bg-card-solid)}
+.teamEditor label {display:block}
+.teamEditor :is(input,textarea,select) {display:block;width:100%;margin-top:5px;border:none;border-radius:10px;background:var(--bg-card-solid);color:var(--text-primary);font-size:13px;padding:9px 12px}
+.teamEditor textarea {resize:vertical;min-height:64px;line-height:1.9}
+.modeList {margin:14px 0 8px;padding:4px;background:var(--bg-root);border-radius:12px;color:var(--text-secondary)}
+.modeList button {flex:1;justify-content:center}
+.modeList button[aria-pressed=true] {color:var(--text-accent)}
+.editorBody {display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;margin:16px 0}
+.editorBody section {display:flex;flex-direction:column;gap:10px}
+.editorBody aside {background:var(--bg-root);padding:8px;border-radius:14px}
+.editorBody aside button {width:100%;text-align:right;padding:10px}
+.editorBody aside button span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.editorBody aside select {font-size:11px}
+.memberActions {gap:6px}
+.memberActions .swatch {width:18px;height:18px;padding:0;justify-content:center;color:#111}
+.memberActions .face {margin-inline-end:8px}
+.memberActions button:not(.swatch) {padding:6px}
+.teamEditor footer {justify-content:space-between}
+.teamEditor footer button {white-space:nowrap}
+.teamEditor .primary {padding:10px 18px}
+.history .group {border:none;box-shadow:none}
+@media (max-height:740px) {
+  .teamEditor {padding:14px 20px}
+  .teamEditor :is(input,textarea,select) {padding:6px 10px}
+  .editorBody {margin:10px 0}
+  .editorBody section {gap:6px}
+  .presets,.modeList {margin:6px 0}
+  .rail .brand {padding:12px}
+  .rail nav {padding:6px 0}
+}
