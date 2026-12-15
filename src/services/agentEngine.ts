@@ -3,6 +3,8 @@ import { Message, ProviderConfig, ToolCall } from '../types';
 declare global {
   interface Window {
     hooyarNative?: {
+      platform: string;
+      callMcp: (id: string, name: string, args: object) => Promise<string>;
       selectFolder: () => Promise<string | null>;
       setWorkspace: (path: string | null) => Promise<boolean>;
       readDir: (dirPath: string) => Promise<{ success: boolean; tree?: any[]; error?: string }>;
@@ -11,14 +13,14 @@ declare global {
       deleteFile: (filePath: string) => Promise<{ success: boolean; error?: string }>;
       executeTerminal: (command: string, cwd?: string) => Promise<{ success: boolean; stdout: string; stderr: string; error?: string }>;
       searchWorkspace: (query: string, targetPath?: string) => Promise<{ success: boolean; results?: any[]; error?: string }>;
-      aiRequest: (options: { url: string; method: string; headers: any; body: string }) => Promise<{ ok: boolean; status: number; text: string }>;
+      aiRequest: (options: { url: string; method: string; headers: any; body?: string }) => Promise<{ ok: boolean; status: number; text: string }>;
       loadConfig: () => Promise<any>;
       saveConfig: (data: any) => Promise<boolean>;
     };
   }
 }
 
-export const SYSTEM_PROMPT_DEFAULT = `You are Hooyar (هویار), an elite autonomous AI Coding Agent running directly on the user's Windows desktop.
+export const SYSTEM_PROMPT_DEFAULT = `You are Hooyar (هویار), an elite autonomous AI Coding Agent running directly on the user's desktop.
 You assist developers in writing code, creating projects, debugging errors, managing workspace files, and executing terminal commands.
 
 --- RESPONSE FORMAT (CRITICAL — READ CAREFULLY) ---
@@ -63,7 +65,7 @@ EXAMPLE OF A GOOD RESPONSE:
 {
   "tool": "write_file",
   "args": {
-    "path": "C:/path/to/simple_language_model.py",
+    "path": "simple_language_model.py",
     "content": "import re\\nimport random\\n..."
   }
 }
@@ -121,7 +123,7 @@ export async function runAgentStep(
   const contextHeader = workspacePath ? `\nActive Workspace Folder: ${workspacePath}` : '';
 
   const apiMessages = [
-    { role: 'system', content: sysPrompt + contextHeader },
+    { role: 'system', content: sysPrompt + contextHeader + "\nActual operating system: " + native.platform },
     ...messages.map((m) => ({
       role: m.sender === 'user' ? 'user' : 'assistant',
       content: m.content
@@ -165,6 +167,7 @@ export async function runAgentStep(
       if (
         typeof toolName === 'string' &&
         [
+          'mcp_call',
           'read_file',
           'write_file',
           'list_directory',
@@ -187,7 +190,7 @@ export async function runAgentStep(
     while ((m = fencedJsonRegex.exec(rawContent)) !== null) {
       const block = m[1].trim();
       if (!block) continue;
-      strippedRanges.push([m.index, m.index + m[0].length]);
+      const count = toolCalls.length;
       try {
         const parsed = JSON.parse(block);
         if (Array.isArray(parsed)) {
@@ -207,6 +210,7 @@ export async function runAgentStep(
           }
         } catch {}
       }
+      if (toolCalls.length > count) strippedRanges.push([m.index, m.index + m[0].length]);
     }
 
     if (toolCalls.length === 0) {
@@ -233,6 +237,7 @@ export async function runAgentStep(
       const names = toolCalls
         .map((t) => {
           switch (t.tool) {
+            case 'mcp_call': return 'MCP • ' + t.args.name;
             case 'read_file': return 'خواندن فایل';
             case 'write_file': return 'نوشتن فایل';
             case 'list_directory': return 'اسکن پوشه';
@@ -243,8 +248,8 @@ export async function runAgentStep(
         })
         .join('، ');
 
-      const summaryLine = `\n\n**در حال اجرای ابزارها:** ${names} (${toolCalls.length} مورد)`;
-      if (!cleanText.includes('در حال اجرای ابزارها')) {
+      const summaryLine = `\n\n**ابزارهای پیشنهادی:** ${names} (${toolCalls.length} مورد)`;
+      if (!cleanText.includes('ابزارهای پیشنهادی')) {
         cleanText += summaryLine;
       }
     }
@@ -258,11 +263,8 @@ export async function runAgentStep(
     }
 
     return { text: cleanText, thinking, toolCalls };
-  } catch (err: any) {
-    return {
-      text: `خطا: ${err.message}`,
-      toolCalls: []
-    };
+  } catch (err) {
+    throw err;
   }
 }
 
@@ -278,6 +280,12 @@ export async function executeTool(toolCall: ToolCall, workspacePath: string | nu
 
   try {
     switch (toolCall.tool) {
+      case 'mcp_call': {
+        if (!toolCall.sessionId) throw Error('ابتدا سرور MCP را متصل کنید و درخواست جدید بفرستید.')
+        copyTool.result = await native.callMcp(toolCall.sessionId, toolCall.args.name, toolCall.args.arguments ?? {})
+        copyTool.status = 'completed'
+        break
+      }
       case 'read_file': {
         const p = toolCall.args.path || toolCall.args.filePath;
         const res = await native.readFile(p);

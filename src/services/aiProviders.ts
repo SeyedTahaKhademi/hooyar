@@ -1,6 +1,13 @@
 import { ProviderConfig, ProviderId } from '../types';
 
 export const DEFAULT_PROVIDERS: Record<ProviderId, ProviderConfig> = {
+  paasta: {
+    id: 'paasta', name: 'Paasta Cloud', nameFa: 'پاستاکلود',
+    description: 'مدل‌ها را با تست اتصال دریافت کنید یا شناسه مدل را وارد کنید.',
+    website: 'https://paasta.cloud/ai-api/free', apiKey: '',
+    baseUrl: 'https://console.paasta.cloud/api/ai/v1',
+    isFreeTierAvailable: true, requiresKey: true, models: [], selectedModel: ''
+  },
   gemini: {
     id: 'gemini',
     name: 'Google Gemini',
@@ -351,6 +358,14 @@ export async function verifyApiKey(config: ProviderConfig): Promise<ApiVerificat
       headers['anthropic-version'] = '2023-06-01';
     } else {
       headers['Authorization'] = `Bearer ${config.apiKey}`;
+    }
+
+    if (window.hooyarNative) {
+      const response = await window.hooyarNative.aiRequest({ url: testUrl, method: 'GET', headers, body: undefined })
+      if (!response.ok) return { success: false, message: 'خطای اتصال • ' + response.status }
+      const models = extractModels(JSON.parse(response.text))
+      return { success: true, models: models.length ? models : undefined,
+        message: models.length ? models.length + ' مدل دریافت شد' : 'اتصال برقرار شد' }
     }
 
     const controller = new AbortController();
