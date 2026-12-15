@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 
 interface SettingsModalProps {
+  active: ProviderId;
   isOpen: boolean;
   onClose: () => void;
   providers: Record<ProviderId, ProviderConfig>;
@@ -41,7 +42,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
-  isOpen,
+  active, isOpen,
   onClose,
   providers,
   onUpdateProvider,
@@ -54,7 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onUpdateConfig
 }) => {
   const [activeTab, setActiveTab] = useState<'providers' | 'appearance' | 'agent' | 'system' | 'guide'>('providers');
-  const [expandedProvider, setExpandedProvider] = useState<ProviderId | null>('gemini');
+  const [expandedProvider, setExpandedProvider] = useState<ProviderId | null>(active);
   const [verifyingId, setVerifyingId] = useState<ProviderId | null>(null);
   const [verifyResults, setVerifyResults] = useState<Record<string, { success: boolean; message: string }>>({});
   const [showKeys, setShowKeys] = useState<Record<string, boolean>>({});
@@ -62,6 +63,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [tempSystemPrompt, setTempSystemPrompt] = useState(systemPrompt);
 
   if (!isOpen) return null;
+  const openFree = (e: React.MouseEvent) => {
+    const native = (window as any).hooyarNative
+    if (!native) return
+    e.preventDefault()
+    native.openPaastaFree().catch(() => alert('مرورگر باز نشد. نشانی را کپی کنید: https://paasta.cloud/ai-api/free'))
+  }
 
   const handleVerify = async (provider: ProviderConfig) => {
     setVerifyingId(provider.id);
@@ -79,10 +86,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setVerifyingId(null);
   };
 
-  const freeProviders = Object.values(providers).filter((p) => p.isFreeTierAvailable);
-  const paidProviders = Object.values(providers).filter((p) => !p.isFreeTierAvailable);
+  const freeProviders = Object.values(providers).filter(p => p.id !== active).filter((p) => p.isFreeTierAvailable);
+  const paidProviders = Object.values(providers).filter(p => p.id !== active).filter((p) => !p.isFreeTierAvailable);
 
-  const ProviderCard = ({ provider }: { provider: ProviderConfig }) => {
+  const providerCard = (provider: ProviderConfig) => {
     const isExpanded = expandedProvider === provider.id;
     const verifyResult = verifyResults[provider.id];
     const isVerifying = verifyingId === provider.id;
@@ -90,7 +97,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
     return (
       <div
-        className={`rounded-lg border transition-all mb-2 ${isExpanded
+        className={`rounded-lg transition-all mb-2 ${isExpanded
           ? 'bg-slate-900 border-sky-500/40 shadow-sm'
           : 'bg-slate-900/60 border-slate-800 hover:border-slate-750'
           }`}
@@ -172,6 +179,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             )}
 
+            {provider.id === 'paasta' && <input dir="ltr" className="entry" placeholder="Model ID" value={provider.selectedModel}
+              onChange={e => onUpdateProvider(provider.id, { selectedModel: e.target.value.trim() })}/>}
             {/* Model Selection */}
             <div>
               <label className="text-[11px] font-medium text-slate-300 block mb-1">
@@ -183,6 +192,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChange={(e) => onUpdateProvider(provider.id, { selectedModel: e.target.value })}
                 className="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs p-2 rounded focus:outline-none focus:border-sky-500/60 dir-ltr"
               >
+                {!provider.models.some(m => m.id === provider.selectedModel) && <option value={provider.selectedModel}>{provider.selectedModel || 'ابتدا اتصال را تست کنید'}</option>}
                 {provider.models.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} ({m.contextWindow || 'N/A'} tokens)
@@ -198,10 +208,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1 text-[11px] text-sky-400 hover:text-sky-300 transition-colors"
-                onClick={(e) => e.stopPropagation()}
+                onClick={e => {e.stopPropagation(); if (provider.id === 'paasta') openFree(e)}}
               >
                 <ExternalLink className="w-3 h-3" />
-                دریافت API Key از {provider.name}
+                {provider.id === 'paasta' ? 'دریافت API رایگان پاستاکلود' : 'دریافت API Key از ' + provider.name}
               </a>
 
               <button
@@ -309,13 +319,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3.5">
           {activeTab === 'providers' && (
             <div>
+              {providerCard(providers[active])}
               {/* Free Providers */}
               <div className="mb-4">
                 <span className="text-[11px] font-bold text-sky-400 block mb-2 px-1 uppercase tracking-wider">
                   ارائه‌دهندگان دارای پلن رایگان
                 </span>
+                <a className="paastaFree" href="https://paasta.cloud/ai-api/free" target="_blank" rel="noopener noreferrer" onClick={openFree}>
+                  <Globe size={17}/> API رایگان پاستاکلود <ExternalLink size={15}/>
+                </a>
                 {freeProviders.map((p) => (
-                  <ProviderCard key={p.id} provider={p} />
+                  <React.Fragment key={p.id}>{providerCard(p)}</React.Fragment>
                 ))}
               </div>
 
@@ -325,7 +339,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   ارائه‌دهندگان تجاری
                 </span>
                 {paidProviders.map((p) => (
-                  <ProviderCard key={p.id} provider={p} />
+                  <React.Fragment key={p.id}>{providerCard(p)}</React.Fragment>
                 ))}
               </div>
             </div>

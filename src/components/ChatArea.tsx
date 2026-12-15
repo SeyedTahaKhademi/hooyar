@@ -1,7 +1,9 @@
+import { Face, Stack } from './Teams'
+import type { Team } from '../types'
 import React, { useState, useRef, useEffect } from 'react';
-import { Message, ToolCall } from '../types';
+import { Message, ToolCall, ProviderConfig, ProviderId } from '../types';
 import {
-  Send,
+  ArrowUp, Users, Bug, Blocks, TestTube2, Shield,
   Bot,
   User,
   Terminal,
@@ -22,6 +24,14 @@ import {
 } from 'lucide-react';
 
 interface ChatAreaProps {
+  provider: ProviderConfig
+  providers: Record<ProviderId, ProviderConfig>
+  changeProvider: (id: ProviderId) => void
+  changeModel: (id: string) => void
+  settings: () => void
+  team?: Team
+  title: string
+  toggleTeam: () => void
   messages: Message[];
   onSendMessage: (text: string) => void;
   onExecuteTool: (toolCall: ToolCall, continueLoop?: boolean) => void;
@@ -32,6 +42,7 @@ interface ChatAreaProps {
 }
 
 export const ChatArea: React.FC<ChatAreaProps> = ({
+  provider, providers, changeProvider, changeModel, settings, team, title, toggleTeam,
   messages,
   onSendMessage,
   onExecuteTool,
@@ -55,12 +66,13 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim() || isProcessing) return;
+    if (!provider.selectedModel || (provider.requiresKey && !provider.apiKey.trim())) return settings()
     onSendMessage(inputText);
     setInputText('');
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (!e.nativeEvent.isComposing && e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
     }
@@ -182,6 +194,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
 
         {/* Tool Arguments */}
         <div className="theme-bg-inner p-2 rounded theme-border theme-text-secondary text-[11px] overflow-x-auto">
+          {['mcp_call','search_workspace'].includes(toolCall.tool) && <pre className="whitespace-pre-wrap">{JSON.stringify(toolCall.args, null, 2)}</pre>}
           {toolCall.tool === 'execute_terminal_command' && (
             <div>
               <span className="theme-text-muted">$ </span>
@@ -192,7 +205,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
             <div>
               <div className="theme-text-accent mb-1">مسیر فایل: {toolCall.args.path}</div>
               <pre className="theme-text-secondary max-h-28 overflow-y-auto whitespace-pre-wrap">
-                {toolCall.args.content?.substring(0, 300)}...
+                {toolCall.args.content}
               </pre>
             </div>
           )}
@@ -201,7 +214,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         </div>
 
         {/* Action Button for Pending Tools */}
-        {isPending && !autoApproveTools && (
+        {isPending && !isProcessing && (
           <div className="flex justify-end gap-2 pt-1">
             <button
               onClick={() => onExecuteTool(toolCall, false)}
@@ -239,24 +252,20 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
     );
   };
 
+  const empty = messages.length === 0
+  const suggestions = [
+    [Blocks, 'شناخت پروژه', 'ساختار پروژه را بررسی کن و مسیر اجرای برنامه را توضیح بده.'],
+    [Bug, 'پیدا کردن باگ', 'این مشکل را بررسی کن و یک اصلاح کوچک پیشنهاد بده: '],
+    [TestTube2, 'نوشتن تست', 'برای این بخش تست بنویس و حالت‌های مرزی را پوشش بده: ']
+  ] as const
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-2.5rem)] theme-bg-surface relative overflow-hidden">
-      {/* Messages Scroll View */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.filter((m) => m.sender !== 'system').length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-6 theme-text-secondary gap-3">
-            <div className="w-12 h-12 rounded-xl theme-bg-card-solid theme-border flex items-center justify-center" style={{ borderColor: 'color-mix(in srgb, var(--text-accent) 30%, transparent)' }}>
-              <Cpu className="w-6 h-6 theme-text-accent" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold theme-text mb-1">ایجنت هوشمند برنامه‌نویسی هویار</h2>
-              <p className="text-xs theme-text-secondary max-w-md leading-relaxed">
-                آماده دریافت دستورات کدنویسی، ساخت فایل و اجرای فرامین ترمینال روی کامپیوتر شما.
-              </p>
-            </div>
-          </div>
-        ) : (
-          messages.filter((m) => m.sender !== 'system').map((msg) => {
+    <main className={empty ? 'studio welcome' : 'studio'}>
+      {empty ? <div className="hero">
+        {team ? <div className="teamHero"><Stack members={team.members}/></div> : <div className="sigil"><Blocks size={32} strokeWidth={1.6}/></div>}
+        <h1>{team ? title : 'امروز چی بسازیم؟'}</h1>
+        <p>{team ? team.members.map(m => m.name).join('  ·  ') : 'از یک ایده شروع کن یا پروژه‌ات را باز کن.'}</p>
+      </div> : <div className="history">
+          {messages.filter(m => !m.content.startsWith('خروجی ابزار') || m.sender !== 'system').map((msg) => {
             const isUser = msg.sender === 'user';
             const messageId = msg.id;
             return (
@@ -264,7 +273,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 key={msg.id}
                 className={`flex gap-3 max-w-5xl ${isUser ? 'mr-auto flex-row-reverse' : 'ml-auto'}`}
               >
-                {/* Avatar */}
+                {msg.color !== undefined ? <Face color={msg.color}/> :
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${isUser
                     ? 'theme-bg-hover theme-border-strong theme-text'
@@ -273,7 +282,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                   style={isUser ? {} : { background: 'color-mix(in srgb, var(--text-accent) 10%, transparent)', borderColor: 'color-mix(in srgb, var(--text-accent) 25%, transparent)' }}
                 >
                   {isUser ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
-                </div>
+                </div>}
 
                 {/* Message Body */}
                 <div
@@ -284,7 +293,7 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-semibold theme-text-secondary text-[11px]">
-                      {isUser ? 'کاربر' : 'هویار (Hooyar AI)'}
+                      {isUser ? 'کاربر' : msg.author || (msg.sender === 'system' ? 'سیستم' : 'هویار')}
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] theme-text-muted">{msg.timestamp}</span>
@@ -316,62 +325,38 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
               </div>
             );
           })
-        )}
+        }
 
-        {/* Processing Indicator */}
-        {isProcessing && (
-          <div className="flex items-center gap-2 p-2.5 rounded-lg glass-card text-xs theme-text-accent max-w-xs">
-            <Loader2 className="w-4 h-4 animate-spin theme-text-accent" />
-            <span>در حال استدلال و اجرای کد...</span>
-          </div>
-        )}
-
+        {isProcessing && <div className="flex items-center gap-2 text-sm theme-text-accent"><Loader2 className="animate-spin" size={16}/>{team ? 'تیم مشغول بررسی است…' : 'در حال بررسی…'}</div>}
         <div ref={messagesEndRef} />
-      </div>
-
-      {/* Bottom Prompt Bar */}
-      <div className="p-3 border-t theme-border-divider glass-panel">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-          {/* Top Bar inside prompt area */}
-          <div className="flex items-center justify-between text-[11px] px-1 theme-text-secondary">
-            <button
-              type="button"
-              onClick={onToggleAutoApprove}
-              className={`flex items-center gap-1.5 px-2 py-0.5 rounded border transition-all ${autoApproveTools
-                ? 'theme-text-accent'
-                : 'theme-bg-card-solid theme-border theme-text-muted theme-hover-text'
-                }`}
-              style={autoApproveTools ? { background: 'color-mix(in srgb, var(--text-accent) 10%, transparent)', borderColor: 'color-mix(in srgb, var(--text-accent) 25%, transparent)' } : {}}
-            >
-              <ShieldCheck className="w-3 h-3" />
-              <span>
-                تایید خودکار ابزارها: {autoApproveTools ? 'فعال' : 'غیرفعال'}
-              </span>
-            </button>
-            <span className="text-[10px] theme-text-muted">ارسال: Enter | سطر جدید: Shift+Enter</span>
-          </div>
-
-          {/* Text Area & Submit */}
-          <div className="relative flex items-end theme-bg-input theme-border focus-within:theme-border-strong rounded-lg p-2 transition-all" style={{ transition: 'border-color 200ms' }}>
-            <textarea
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="دستور برنامه‌نویسی خود را وارد کنید..."
-              rows={2}
-              className="w-full bg-transparent theme-text text-xs resize-none focus:outline-none pr-2 pl-10 placeholder:theme-text-muted"
-            />
-            <button
-              type="submit"
-              disabled={!inputText.trim() || isProcessing}
-              className="absolute left-2 bottom-2 p-1.5 rounded-md bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-all"
-              style={{ backgroundColor: 'var(--text-accent)' }}
-            >
-              <Send className="w-3.5 h-3.5 rotate-180" />
-            </button>
+      </div>}
+      <div className="dock">
+        <form className="composer" onSubmit={handleSubmit}>
+          <textarea autoFocus aria-label="پیام" placeholder={team ? 'یک کار به تیم بسپار…' : 'از هویار بخواه چیزی بسازد یا تغییر دهد…'}
+            value={inputText} onChange={e => setInputText(e.target.value)} onKeyDown={handleKeyDown} dir={inputText ? "auto" : "rtl"}/>
+          <div className="controls">
+            <button type="button" disabled={isProcessing} className={team ? 'linked' : ''} aria-pressed={!!team} onClick={toggleTeam}><Users/>{team ? 'اعضای تیم' : 'ساخت تیم'}</button>
+            <button type="button" title="اجرای خودکار ابزارهای محلی" disabled={isProcessing} aria-pressed={autoApproveTools}
+              onClick={() => { if (autoApproveTools || window.confirm('فرمان‌ها و ویرایش فایل‌ها بدون تأیید اجرا شوند؟')) onToggleAutoApprove() }}>
+              <Shield/>{autoApproveTools ? 'خودکار' : 'با تأیید'}</button>
+            <div className="grow"/>
+            <select dir="ltr" aria-label="سرویس" disabled={isProcessing} value={provider.id} onChange={e => changeProvider(e.target.value as ProviderId)}>
+              {Object.values(providers).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            {provider.models.length > 0 && <select dir="ltr" aria-label="مدل" disabled={isProcessing} value={provider.selectedModel} onChange={e => changeModel(e.target.value)}>
+              {!provider.models.some(m => m.id === provider.selectedModel) && <option value={provider.selectedModel}>{provider.selectedModel}</option>}
+              {provider.models.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>}
+            <button className="send" title="ارسال" disabled={isProcessing || !inputText.trim()}><ArrowUp/></button>
           </div>
         </form>
+        <div className="hint">
+          {(!provider.selectedModel || (provider.requiresKey && !provider.apiKey.trim())) && <button onClick={settings}>تنظیم کلید و مدل {provider.nameFa} ←</button>}
+          {team && <span>{team.members.length} درخواست اضافه در هر پیام</span>}
+        </div>
+        {empty && !team && <div className="suggest">{suggestions.map(([Icon, title, prompt]) =>
+          <button key={title} onClick={() => { setInputText(prompt); document.querySelector<HTMLTextAreaElement>('main textarea')?.focus() }}><Icon/>{title}</button>)}</div>}
       </div>
-    </div>
-  );
-};
+    </main>
+  )
+}
