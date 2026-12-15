@@ -1,4 +1,5 @@
 export type ProviderId = 
+  | 'paasta'
   | 'openai'
   | 'anthropic'
   | 'gemini'
@@ -50,6 +51,7 @@ export interface FileNode {
 }
 
 export type AgentToolType = 
+  | 'mcp_call'
   | 'read_file'
   | 'write_file'
   | 'list_directory'
@@ -57,6 +59,7 @@ export type AgentToolType =
   | 'search_workspace';
 
 export interface ToolCall {
+  sessionId?: string;
   id: string;
   tool: AgentToolType;
   args: any;
@@ -66,6 +69,8 @@ export interface ToolCall {
 }
 
 export interface Message {
+  author?: string;
+  color?: number;
   id: string;
   sender: 'user' | 'agent' | 'system';
   content: string;
@@ -75,6 +80,7 @@ export interface Message {
 }
 
 export interface ChatSession {
+  team?: Team;
   id: string;
   title: string;
   createdAt: string;
@@ -96,3 +102,17 @@ export interface AppConfig {
   providerOrder: ProviderId[];
   modelOrder: Record<ProviderId, string[]>;
 }
+
+export interface Member {
+  id: string
+  name: string
+  task: string
+  color: number
+  model?: string
+}
+export interface Team {
+  mode: 'parallel' | 'chain' | 'review'
+  members: Member[]
+  provider: ProviderId
+}
+export type Progress = Record<string, 'waiting' | 'working' | 'done' | 'failed'>
